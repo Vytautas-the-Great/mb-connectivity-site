@@ -86,11 +86,32 @@
   nav.main a{text-decoration:none;font-weight:600;font-size:.88rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;padding:10px 2px;opacity:.92}
   nav.main a:hover{opacity:1;color:var(--green)}
   header:not(.scrolled) nav.main a:hover{color:var(--lime)}
-  .lang{display:flex;border:1.5px solid var(--brick);border-radius:999px;overflow:hidden;margin-left:6px;background:rgba(246,248,242,.94)}
-  .lang button{background:none;border:0;color:var(--brick);padding:7px 12px;font-weight:700;font-size:.8rem;letter-spacing:.06em;min-height:36px}
-  .lang button:hover{background:rgba(200,16,46,.12)}
-  .lang button[aria-pressed="true"]{background:var(--brick);color:#fff}
-  .lang button[aria-pressed="true"]:hover{background:var(--brick)}
+  /* Language pill: a frosted-white track with a single red thumb that
+     glides between PL / EN / LT instead of the fill snapping on and
+     off. Equal-width segments make the thumb exactly one segment
+     wide, so translateX(0/100%/200%) lands it under each label.
+     The track keeps a whisper of red in its border and shadow so it
+     still reads red-and-white over the hero photo and the scrolled
+     paper header alike. */
+  .lang{position:relative;display:flex;margin-left:6px;padding:3px;border-radius:999px;
+    background:rgba(255,255,255,.94);border:1px solid rgba(200,16,46,.20);
+    box-shadow:0 8px 22px rgba(3,26,17,.16),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 3px rgba(200,16,46,.07);
+    backdrop-filter:blur(8px) saturate(1.1);-webkit-backdrop-filter:blur(8px) saturate(1.1)}
+  .lang::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);
+    border-radius:999px;background:linear-gradient(180deg,#d61a38,var(--brick) 55%,#b50d29);
+    box-shadow:0 4px 12px rgba(200,16,46,.38),inset 0 1px 0 rgba(255,255,255,.35);
+    transform:translateX(100%);transition:transform .48s cubic-bezier(.32,.72,.24,1)}
+  .lang[data-active="pl"]::before{transform:translateX(0)}
+  .lang[data-active="en"]::before{transform:translateX(100%)}
+  .lang[data-active="lt"]::before{transform:translateX(200%)}
+  .lang button{position:relative;z-index:1;flex:1 1 0;min-width:42px;background:none;border:0;border-radius:999px;
+    color:var(--brick);padding:7px 0;font-weight:700;font-size:.8rem;letter-spacing:.06em;min-height:34px;
+    transition:color .35s ease,background-color .25s ease,transform .15s ease}
+  .lang button:hover{background:rgba(200,16,46,.08)}
+  .lang button:active{transform:scale(.96)}
+  .lang button[aria-pressed="true"]{color:#fff}
+  .lang button[aria-pressed="true"]:hover{background:none}
+  .lang button:focus-visible{outline:2px solid var(--brick);outline-offset:3px}
   .burger{display:none;margin-left:auto;background:none;border:1px solid currentColor;border-radius:10px;color:inherit;width:44px;height:44px;font-size:1.1rem}
   .mobile-nav{display:none;background:var(--ink);color:#fff;padding:10px 0 22px}
   .mobile-nav.open{display:block}
@@ -260,6 +281,7 @@
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .project img,.btn{transition:none}
+    .lang::before,.lang button{transition:none}
     .brand .logo-sheen::before,.brand .logo-sheen::after{animation:none}
   }
   @media (max-width:1120px) and (min-width:961px){
@@ -313,7 +335,7 @@
        nav links sit on the row below, smaller so all five fit. */
     .brand img.logo{height:clamp(24px,7.5vw,28px)}
     .lang{flex:none}
-    .lang button{padding:6px 8px;font-size:.75rem}
+    .lang button{min-width:36px;padding:6px 0;font-size:.75rem}
     nav.main{gap:2px 10px;justify-content:space-between}
     nav.main a{font-size:.66rem;letter-spacing:.02em;padding:6px 0 10px}
     .hero-credit{top:104px}
@@ -339,7 +361,7 @@
       <a href="#about" data-lt="Apie mus" data-pl="O nas">About</a>
       <a href="#contact" data-lt="Kontaktai" data-pl="Kontakt">Contact</a>
     </nav>
-    <div class="lang" role="group" aria-label="Language / Kalba / Język">
+    <div class="lang" data-active="en" role="group" aria-label="Language / Kalba / Język">
       <button type="button" id="lang-pl" aria-pressed="false">PL</button>
       <button type="button" id="lang-en" aria-pressed="true">EN</button>
       <button type="button" id="lang-lt" aria-pressed="false">LT</button>
@@ -764,6 +786,7 @@
     pl:'MB CONNECTIVITY — spójne otoczenie dla płynnego i efektywnego doświadczenia. Planowanie przestrzenne i projektowanie przestrzeni publicznych wspierane analityką.'
   };
   var langBtns={lt:document.getElementById('lang-lt'),en:document.getElementById('lang-en'),pl:document.getElementById('lang-pl')};
+  var langGroup=document.querySelector('.lang');
   function setLang(lang){
     translatable.forEach(function(el){ el.innerHTML=el.getAttribute('data-'+lang); });
     altImgs.forEach(function(el){ el.setAttribute('alt', el.getAttribute('data-alt-'+lang)); });
@@ -774,6 +797,7 @@
     Object.keys(langBtns).forEach(function(k){
       langBtns[k].setAttribute('aria-pressed', k===lang?'true':'false');
     });
+    langGroup.setAttribute('data-active', lang);
   }
   Object.keys(langBtns).forEach(function(k){
     langBtns[k].addEventListener('click',function(){ setLang(k); });
